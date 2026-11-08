@@ -1,0 +1,23 @@
+Required Notice: Copyright 2026 Volcanium Studio (https://github.com/volcanium/volcanium-utilities)
+
+Volcanium Utilities est distribué sous la licence PolyForm Noncommercial 1.0.0 (voir LICENSE).
+Le nom « Volcanium », le logo et l'icône de l'application sont la propriété de Volcanium Studio ;
+la licence ne donne aucun droit sur ces marques et visuels pour un produit dérivé distribué.
+
+Composants tiers
+----------------
+Ce projet s'appuie sur des bibliothèques libres, chacune sous sa propre licence, listées avec
+leurs versions exactes dans Cargo.lock. Les principales :
+
+  windows, windows-core, windows-numerics, windows-future    MIT ou Apache-2.0   Microsoft
+  naui-winui3 (projection Rust de WinUI 3)                    MIT ou Apache-2.0   mokuichi147
+  serde, serde_json                                           MIT ou Apache-2.0
+  ureq                                                        MIT ou Apache-2.0
+
+Pour obtenir la liste complète et à jour des licences des dépendances :
+
+  cargo install cargo-license
+  cargo license
+
+Le runtime Windows App SDK (WinUI 3), nécessaire à l'exécution, est un composant de Microsoft
+distribué séparément sous ses propres conditions ; il n'est pas inclus dans ce dépôt.

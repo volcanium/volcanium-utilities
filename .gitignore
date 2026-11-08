@@ -1,0 +1,4 @@
+/target
+/packaging/out
+# Ancienne maquette (iced), gardée en local seulement.
+/legacy-iced

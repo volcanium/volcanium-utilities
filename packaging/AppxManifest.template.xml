@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Modèle du manifeste MSIX. Les valeurs entre doubles accolades sont remplies par
+     build-msix.ps1 ; ne pas éditer le manifeste généré, modifier ce modèle. -->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop6="http://schemas.microsoft.com/appx/manifest/desktop/windows10/6"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap desktop desktop6 rescap">
+
+  <!-- Identité : sur le Store, Name et Publisher viennent du Centre partenaires
+       (Gestion des produits > Identité du produit). -->
+  <Identity Name="{{IDENTITY_NAME}}" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>Volcanium Utilities</DisplayName>
+    <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <!-- Le registre de l'utilisateur n'est pas virtualisé : indispensable pour masquer la
+         corbeille du bureau (réglage lu par l'explorateur Windows). Voir `unvirtualizedResources`. -->
+    <desktop6:RegistryWriteVirtualization>disabled</desktop6:RegistryWriteVirtualization>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+    <!-- Runtime Windows App SDK (WinUI 3), installé automatiquement par Windows. -->
+    <PackageDependency Name="{{RUNTIME_NAME}}" MinVersion="{{RUNTIME_MIN_VERSION}}" Publisher="{{RUNTIME_PUBLISHER}}" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="fr-FR" />
+  </Resources>
+
+  <Applications>
+    <Application Id="App" Executable="volcanium-utilities.exe" EntryPoint="Windows.FullTrustApplication">
+      <!-- L'entrée du menu Démarrer vient de ces éléments visuels. -->
+      <uap:VisualElements
+        DisplayName="Volcanium Utilities"
+        Description="Utilitaires Windows : correcteur, reformulateur et résumeur par IA, et widgets du bureau."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png" />
+      <Extensions>
+        <!-- Lancement avec Windows, activable depuis l'application et depuis les paramètres de Windows. -->
+        <desktop:Extension Category="windows.startupTask" Executable="volcanium-utilities.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="VolcaniumStartup" Enabled="false" DisplayName="Volcanium Utilities" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Application Win32 complète (raccourcis globaux, widgets, saisie simulée). -->
+    <rescap:Capability Name="runFullTrust" />
+    <!-- Écriture du registre de l'utilisateur sans virtualisation (option « Masquer la corbeille »).
+         Capacité restreinte : à justifier lors de la soumission au Store. -->
+    <rescap:Capability Name="unvirtualizedResources" />
+  </Capabilities>
+</Package>
