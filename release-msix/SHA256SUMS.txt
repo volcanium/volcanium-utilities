@@ -1,0 +1,3 @@
+a8dd0d0401a8b6ce727e0f33342adb7f82a36638582687c07c7be9543e1c5c53  volcanium-utilities.exe
+28d3ea18a1d1a5368a2b5e7007a0341fd617c2fd4b2cb4b973bebb731d142846  VolcaniumUtilities-0.1.0-windows-x64.zip
+074998ec3758244e11d72e8e1aad8176962a18dc86532ce6ff605a56f5d51c9e  VolcaniumUtilities_0.1.0.0_x64.msix

@@ -1,0 +1,20 @@
+# Ajoute le paquet MSIX (et SHA256SUMS.txt mis à jour) à la release v0.1.0.
+# Branche temporaire : à supprimer une fois les fichiers en ligne.
+name: Ajouter le MSIX à la release v0.1.0
+on:
+  push:
+    branches: [claude/msix-release]
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Vérifier les empreintes
+        working-directory: release-msix
+        run: grep msix SHA256SUMS.txt | tr -d '\r' | sha256sum -c -
+      - name: Envoyer dans la release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v0.1.0 release-msix/VolcaniumUtilities_0.1.0.0_x64.msix release-msix/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
