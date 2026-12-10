@@ -1,20 +1,46 @@
-# Ajoute le paquet MSIX (et SHA256SUMS.txt mis à jour) à la release v0.1.0.
-# Branche temporaire : à supprimer une fois les fichiers en ligne.
-name: Ajouter le MSIX à la release v0.1.0
+# Construit le paquet MSIX sur Windows avec le script officiel (makeappx, makepri)
+# et l'identité du Centre partenaires, puis l'ajoute à la release v0.1.0.
+# Branche temporaire : à supprimer une fois le fichier en ligne.
+name: MSIX Store pour la release v0.1.0
 on:
   push:
     branches: [claude/msix-release]
 permissions:
   contents: write
 jobs:
-  upload:
-    runs-on: ubuntu-latest
+  msix:
+    runs-on: windows-latest
+    env:
+      # CRT lié en statique : pas de dépendance à VCRUNTIME140.dll dans le paquet.
+      RUSTFLAGS: -C target-feature=+crt-static
     steps:
       - uses: actions/checkout@v4
-      - name: Vérifier les empreintes
-        working-directory: release-msix
-        run: grep msix SHA256SUMS.txt | tr -d '\r' | sha256sum -c -
-      - name: Envoyer dans la release
+      - name: Rust
+        run: rustup toolchain install stable --profile minimal --target x86_64-pc-windows-msvc && rustup default stable
+      - name: Paquet MSIX
+        shell: pwsh
+        run: >
+          ./packaging/build-msix.ps1
+          -Publisher 'CN=939605B2-E92D-417C-9650-500792924F6F'
+          -IdentityName 'Volclanium.VolcaniumUtilities'
+          -PublisherDisplayName 'Volclanium'
+      - name: Vérifier le paquet et les dépendances de l'exe
+        shell: pwsh
+        run: |
+          $msix = Get-ChildItem packaging/out/*.msix | Select-Object -First 1
+          $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeappx.exe' | Sort-Object FullName -Descending | Select-Object -First 1
+          & $sdk.FullName unpack /p $msix.FullName /d check /o | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Paquet illisible' }
+          Get-Content check/AppxManifest.xml | Select-String 'Identity|PublisherDisplayName'
+          Get-ChildItem check -Recurse | Select-Object -ExpandProperty Name
+      - name: Mettre à jour SHA256SUMS et la release
+        shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload v0.1.0 release-msix/VolcaniumUtilities_0.1.0.0_x64.msix release-msix/SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+        run: |
+          $msix = Get-ChildItem packaging/out/*.msix | Select-Object -First 1
+          $hash = (Get-FileHash $msix.FullName -Algorithm SHA256).Hash.ToLower()
+          $sums = (Get-Content release-msix/SHA256SUMS.txt) + "$hash  $($msix.Name)"
+          [IO.File]::WriteAllText("$PWD/SHA256SUMS.txt", ($sums -join "`r`n") + "`r`n")
+          Get-Content SHA256SUMS.txt
+          gh release upload v0.1.0 $msix.FullName SHA256SUMS.txt --clobber --repo $env:GITHUB_REPOSITORY
