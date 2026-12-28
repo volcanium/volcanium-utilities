@@ -472,10 +472,18 @@ pub fn hotkey_dialog(title: &str, current: &str) -> String {
 }
 
 /// Page « Widgets » : réglages de l'horloge du bureau, en trois groupes.
-pub fn widgets_page(s: &crate::clock_widget::Settings, bin_hidden: bool) -> String {
+/// `bin_hidden` vaut `None` quand l'option de la corbeille n'est pas proposée (paquet MSIX).
+pub fn widgets_page(s: &crate::clock_widget::Settings, bin_hidden: Option<bool>) -> String {
+    let icons = match bin_hidden {
+        Some(hidden) => [
+            section("Icônes"),
+            group(&[toggle_row("wd_bin", "Masquer la corbeille", "Retire l'icône de la corbeille du bureau.", hidden)]),
+        ]
+        .concat(),
+        None => String::new(),
+    };
     let body = [
-        section("Icônes"),
-        group(&[toggle_row("wd_bin", "Masquer la corbeille", "Retire l'icône de la corbeille du bureau.", bin_hidden)]),
+        icons,
         section("Horloge"),
         group(&[toggle_row("wd_enabled", "Afficher l'horloge", "Heure et date sur le bureau.", s.enabled)]),
         section("Contenu de l'horloge"),

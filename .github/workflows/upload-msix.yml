@@ -24,6 +24,7 @@ jobs:
           -Publisher 'CN=939605B2-E92D-417C-9650-500792924F6F'
           -IdentityName 'Volclanium.VolcaniumUtilities'
           -PublisherDisplayName 'Volclanium'
+          -Version '0.1.1.0'
       - name: Vérifier le paquet et les dépendances de l'exe
         shell: pwsh
         run: |
@@ -31,7 +32,7 @@ jobs:
           $sdk = Get-ChildItem 'C:\Program Files (x86)\Windows Kits\10\bin\10.*\x64\makeappx.exe' | Sort-Object FullName -Descending | Select-Object -First 1
           & $sdk.FullName unpack /p $msix.FullName /d check /o | Out-Null
           if ($LASTEXITCODE -ne 0) { throw 'Paquet illisible' }
-          Get-Content check/AppxManifest.xml | Select-String 'Identity|PublisherDisplayName'
+          Get-Content check/AppxManifest.xml | Select-String 'Identity|PublisherDisplayName|Capability|Virtualization'
           Get-ChildItem check -Recurse | Select-Object -ExpandProperty Name
       - name: Mettre à jour SHA256SUMS et la release
         shell: pwsh
@@ -44,3 +45,5 @@ jobs:
           [IO.File]::WriteAllText("$PWD/SHA256SUMS.txt", ($sums -join "`r`n") + "`r`n")
           Get-Content SHA256SUMS.txt
           gh release upload v0.1.0 $msix.FullName SHA256SUMS.txt --clobber --repo $env:GITHUB_REPOSITORY
+          # L'ancien paquet (0.1.0.0, refusé par le Store) est retiré de la release.
+          gh release delete-asset v0.1.0 VolcaniumUtilities_0.1.0.0_x64.msix --yes --repo $env:GITHUB_REPOSITORY

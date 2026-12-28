@@ -13,15 +13,21 @@ use crate::xaml;
 
 pub fn page() -> Result<FrameworkElement> {
     let s = clock_widget::load_settings();
-    let page: FrameworkElement = crate::load(&xaml::widgets_page(&s, appsettings::recycle_bin_hidden()))?;
+    // L'option de la corbeille écrit dans le registre lu par l'explorateur : impossible depuis
+    // le paquet MSIX du Store (registre virtualisé), elle n'est proposée que hors paquet.
+    let bin_option = !crate::package::is_packaged();
+    let bin_hidden = bin_option.then(appsettings::recycle_bin_hidden);
+    let page: FrameworkElement = crate::load(&xaml::widgets_page(&s, bin_hidden))?;
 
     // La corbeille est un réglage de Windows, pas du widget : elle a son propre interrupteur.
-    let bin: ToggleSwitch = find(&page, "wd_bin")?;
-    bin.Toggled(&RoutedEventHandler::new(|sender, _| {
-        let Some(sender) = sender.as_ref() else { return Ok(()) };
-        appsettings::set_recycle_bin_hidden(sender.cast::<ToggleSwitch>()?.IsOn()?);
-        Ok(())
-    }))?;
+    if bin_option {
+        let bin: ToggleSwitch = find(&page, "wd_bin")?;
+        bin.Toggled(&RoutedEventHandler::new(|sender, _| {
+            let Some(sender) = sender.as_ref() else { return Ok(()) };
+            appsettings::set_recycle_bin_hidden(sender.cast::<ToggleSwitch>()?.IsOn()?);
+            Ok(())
+        }))?;
+    }
     toggle(&page, "wd_enabled", |s, v| s.enabled = v)?;
     toggle(&page, "wd_24h", |s, v| s.hour24 = v)?;
     toggle(&page, "wd_seconds", |s, v| s.seconds = v)?;
