@@ -29,6 +29,8 @@ Chaque outil a son raccourci modifiable, son IA, et une réécriture animée que
 * Les clés API sont stockées dans le Gestionnaire d'identifiants de Windows, chiffrées pour votre session. Elles ne sont jamais écrites dans un fichier de l'application ni dans le journal.
 * Pour copier et remplacer le texte, l'application simule Ctrl+C et Ctrl+V ou des frappes de clavier, puis restaure le texte du presse-papiers.
 
+Politique de confidentialité complète : [PRIVACY.md](PRIVACY.md).
+
 ## Prérequis
 
 * Windows 11.
